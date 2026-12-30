@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function profile(id) {
+      return get(/databases/$(database)/documents/users/$(id)).data;
+    }
+    function allows(owner, other) {
+      let path = /databases/$(database)/documents/blocks/$(owner);
+      return !exists(path) || !(other in get(path).data.ids);
+    }
+    function short(s, n) { return s is string && s.size() <= n; }
+    function validSquad(s) {
+      return s is list && s.size() == 11
+        && s.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]);
+    }
+    function author(d) {
+      return signed() && d.uid == me() && d.time == request.time
+        && exists(/databases/$(database)/documents/users/$(me()));
+    }
+    match /users/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && id == me() && valid(request.resource.data);
+      function valid(d) {
+        return d.keys().hasOnly(['name','bio','avatar','color','squad','friends'])
+          && short(d.name,32) && d.name.size() > 0 && short(d.bio,200)
+          && short(d.avatar,16) && short(d.color,32)
+          && validSquad(d.squad) && d.friends is list && d.friends.size() <= 500;
+      }
+    }
+    match /blocks/{id} {
+      allow get: if signed() && id == me();
+      allow create, update: if signed() && id == me()
+        && request.resource.data.keys().hasOnly(['ids']) && request.resource.data.ids is list;
+    }
+    match /posts/{id} {
+      allow read: if signed();
+      allow create: if author(request.resource.data) && valid(request.resource.data);
+      function valid(d) {
+        return d.keys().hasOnly(['uid','time','text','squad','likes','comments'])
+          && short(d.text,1000) && validSquad(d.squad) && d.likes == [] && d.comments == [];
+      }
+      function like(old, next) {
+        return next is list && (
+          (!(me() in old) && next == old.concat([me()]))
+          || (me() in old && next == old.removeAll([me()]))
+        );
+      }
+      function comment(old, next) {
+        let c = next[old.size()];
+        return next is list && next.size() <= 250 && next == old.concat([c])
+          && c.keys().hasOnly(['uid','text']) && c.uid == me()
+          && short(c.text,500) && c.text.size() > 0;
+      }
+      function reaction(old, next) {
+        let changes = next.diff(old).affectedKeys();
+        return (changes.hasOnly(['likes']) && like(old.likes,next.likes))
+          || (changes.hasOnly(['comments']) && comment(old.comments,next.comments));
+      }
+      allow update: if signed() && allows(resource.data.uid,me()) && allows(me(),resource.data.uid)
+        && reaction(resource.data,request.resource.data);
+    }
+    match /messages/{id} {
+      allow read: if signed() && (resource.data.uid == me() || resource.data.to == me());
+      allow create: if author(request.resource.data) && valid(request.resource.data);
+      function valid(d) {
+        return d.keys().hasOnly(['uid','time','to','text']) && short(d.text,1000) && d.text.size() > 0
+          && d.to != me() && d.to in profile(me()).friends && me() in profile(d.to).friends
+          && allows(me(),d.to) && allows(d.to,me());
+      }
+    }
+    match /reports/{id} {
+      allow create: if author(request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid','time','to'])
+        && request.resource.data.to != me()
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to));
+    }
+  }
+}

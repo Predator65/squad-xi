@@ -1,0 +1,50 @@
+.xi-mark { flex:none; display:block }
+.xi-intro {
+  position:fixed; inset:0; z-index:2147483647;
+  isolation:isolate; overflow:hidden; display:grid; place-items:center;
+  color:#f3fffb; background:radial-gradient(ellipse at 50% 48%,#0a4842 0%,#052b30 48%,#03161d 100%);
+  cursor:pointer; user-select:none; touch-action:none;
+  transition:opacity .26s ease;
+}
+.xi-intro::before {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse 50% 65% at 12% -20%, #72fbdc38, transparent),
+             radial-gradient(ellipse 50% 65% at 88% 120%, #36efc225, transparent);
+  animation:xi-lights 1.2s ease-out both;
+}
+.xi-ground {
+  position:absolute; width:100%; height:100%; inset:0;
+  color:#88fadb33;
+  mask-image:radial-gradient(ellipse,transparent 9%,#000 42%,#0006 100%);
+  animation:xi-ground-in 1.65s cubic-bezier(.15,.75,.25,1) both;
+}
+.xi-arc {
+  opacity:.48; filter:drop-shadow(0 0 5px #81ffdb);
+  animation:xi-trace 2.8s linear infinite;
+}
+.xi-lockup {
+  position:relative; display:grid; justify-items:center; gap:clamp(8px,2vmin,20px);
+  transition:transform .26s ease;
+}
+.xi-intro .xi-mark {
+  width:clamp(74px,15vmin,136px); height:auto;
+  filter:drop-shadow(0 8px 26px #00120f66);
+  animation:xi-arrive .66s cubic-bezier(.17,.86,.22,1) both;
+}
+.xi-intro .xi-mark rect { stroke:#8effd538;stroke-width:1.4 }
+.xi-intro .xi-rise { animation:xi-piece .52s .08s both }
+.xi-intro .xi-cross { --dy:-16px; animation:xi-piece .52s .2s both }
+.xi-intro .xi-post { animation:xi-piece .52s .28s both }
+.xi-word {
+  color:#f1fffa; font:850 clamp(32px,6vmin,56px)/1.1 system-ui,sans-serif; letter-spacing:-.055em;
+  animation:xi-arrive .64s .36s cubic-bezier(.17,.86,.22,1) both;
+}
+.xi-word span { color:#73ffcd }
+.xi-intro.xi-exit { opacity:0; pointer-events:none }
+.xi-exit .xi-lockup { transform:translateY(-6px) scale(1.025) }
+@keyframes xi-lights { from {opacity:0} }
+@keyframes xi-ground-in { from {opacity:0;transform:scale(1.13)} }
+@keyframes xi-trace { to {stroke-dashoffset:-50} }
+@keyframes xi-piece { from {opacity:0;transform:translateY(var(--dy,16px))} }
+@keyframes xi-arrive { from {opacity:0;transform:translateY(14px) scale(.96)} }
+@media(prefers-reduced-motion:reduce) { .xi-intro {display:none} }
