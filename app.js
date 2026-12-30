@@ -12,7 +12,7 @@ const t=(a,b)=>lang==='tr'?b:a
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 document.documentElement.lang=lang
 const system=matchMedia('(prefers-color-scheme: dark)')
-let theme=localStorage.xiTheme||'auto'
+let theme=localStorage.xiTheme||'dark'
 const dark=()=>theme==='auto'?system.matches:theme==='dark'
 function setTheme(value){
  theme=value
@@ -91,11 +91,45 @@ function post(p){
  ${(open?comments:comments.slice(-1)).map(c=>`<div class="reply"><b>${esc(user(c.uid).name)}</b> ${esc(c.text)}</div>`).join('')}
  ${open?`<form class="row reply" data-comment><input style="flex:1" name="text" required maxlength="500" placeholder="${t('Add a comment','Yorum yaz')}"><button>${t('Send','Gönder')}</button></form>`:''}</article>`
 }
+// Selected completed matches from the UEFA EURO 2024 archive.
+const teams={
+ TR:['Türkiye','Türkiye','#eb253d','☾★'], ES:['Spain','İspanya','#dc293d','ES'], EN:['England','İngiltere','#f6f6f6','EN'],
+ NL:['Netherlands','Hollanda','#ff7d20','NL'], FR:['France','Fransa','#2357bb','FR'], AT:['Austria','Avusturya','#d62444','AT'],
+ PT:['Portugal','Portekiz','#087553','PT'], GE:['Georgia','Gürcistan','#f6f6f6','GE'], CZ:['Czechia','Çekya','#294688','CZ']
+}
+const archive=[
+ ['07-14','ES','EN','2 – 1','Berlin','Final','Final'],
+ ['07-10','NL','EN','1 – 2','Dortmund','Semi-final','Yarı final'],
+ ['07-09','ES','FR','2 – 1','Munich','Semi-final','Yarı final'],
+ ['07-06','NL','TR','2 – 1','Berlin','Quarter-final','Çeyrek final'],
+ ['07-02','AT','TR','1 – 2','Leipzig','Round of 16','Son 16'],
+ ['06-26','CZ','TR','1 – 2','Hamburg','Group F','F Grubu'],
+ ['06-22','TR','PT','0 – 3','Dortmund','Group F','F Grubu'],
+ ['06-18','TR','GE','3 – 1','Dortmund','Group F','F Grubu']
+]
+const country=k=>t(teams[k][0],teams[k][1])
+const crest=k=>`<span class="crest" style="--country:${teams[k][2]};color:${teams[k][2]==='#f6f6f6'?'#cb183a':'white'}">${teams[k][3]}</span>`
+function resultRow([date,a,b,score,city,en,tr]){
+ const day=new Date('2024-'+date+'T12:00:00Z').toLocaleDateString(lang,{day:'numeric',month:'short',timeZone:'UTC'})
+ return `<div class="result"><small>${day} · ${t(en,tr)} · ${city==='Munich'?t(city,'Münih'):city}</small><div><span>${country(a)} ${crest(a)}</span><b>${score}</b><span>${crest(b)} ${country(b)}</span></div></div>`
+}
+function resultStrip(){
+ return `<section class="matchday"><div class="row"><strong>EURO 2024</strong><button class="push" data-results="">${t('Match archive','Maç arşivi')} ${icon('forward')}</button></div>
+ <div class="countries">${Object.keys(teams).map(k=>`<button data-results="${k}">${crest(k)}${country(k)}</button>`).join('')}</div>
+ <button class="feature" data-results="">${resultRow(archive[0])}</button></section>`
+}
+function showResults(key){
+ show(key?country(key)+' · EURO 2024':t('EURO 2024 · Selected results','EURO 2024 · Seçili sonuçlar'),
+ `<div class="history">${archive.filter(m=>!key||m[1]===key||m[2]===key).map(resultRow).join('')}</div>
+ <div class="row">${key?`<button class="soft" data-results="">${t('All results','Tüm sonuçlar')}</button>`:''}<a class="push" href="https://www.uefa.com/news/0275-151eb1c333ea-d30deec67b13-1000--euro-2024-match-schedule/" target="_blank" rel="noopener">${t('Source','Kaynak')} · UEFA ↗</a></div>`)
+ popup.scrollTop=0
+}
+
 function feed(c){
  const community=c.users.filter(u=>u!==c.me&&!c.me.blocked.includes(u.id))
 
  const list=c.posts.filter(p=>user(p.uid)&&!c.me.blocked.includes(p.uid)&&(!filter||(filter===1?c.me.friends.includes(p.uid)&&user(p.uid).friends.includes(c.me.id):bookmarks().includes(p.id))))
- return `<div id="stream"><section><div class="tabs">${t(['For you','Friends','Saved'],['Senin için','Arkadaşlar','Kaydedilenler']).map((l,i)=>`<button data-filter="${i}" class="${filter===i?'chosen':''}">${l}</button>`).join('')}</div>
+ return `<div id="stream"><section>${resultStrip()}<div class="tabs">${t(['For you','Friends','Saved'],['Senin için','Arkadaşlar','Kaydedilenler']).map((l,i)=>`<button data-filter="${i}" class="${filter===i?'chosen':''}">${l}</button>`).join('')}</div>
  ${list.slice(0,visiblePosts).map(post).join('')||`<div class="card">${t('No posts here yet.','Burada henüz gönderi yok.')}</div>`}${list.length>visiblePosts?`<button class="btn" data-more>${t('More posts','Daha fazla gönderi')}</button>`:''}</section>
  <aside id="rail"><section class="card duel"><div class="row">${icon('bolt')}<small>${t('PLAYER DUEL','OYUNCU DÜELLOSU')}</small></div>
  <div class="row versus">${tile(1,'data-player="1"')}<i>VS</i>${tile(12,'data-player="12"')}</div>
@@ -135,6 +169,7 @@ document.addEventListener('click',async e=>{
  try{
  if('themeToggle'in d){setTheme(dark()?'light':'dark');return}
  if('duel'in d)return go('players',1)
+ if('results'in d)return showResults(d.results)
  if(d.go===page && target===null && b.closest('#dock')){
    scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
    return
