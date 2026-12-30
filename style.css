@@ -142,3 +142,38 @@ body{overflow-x:clip}
  #dock.tracking button:hover{background:transparent;color:var(--ink)}
  #dock.tracking button:hover:not(:active){transform:translateY(-2px)}
 }
+
+/* Stadium theme */
+:root[data-theme=dark]{--bg:#090b0a;--panel:#171a18;--line:#2b302d;--ink:#f5f7f4;--muted:#adb4ae;--accent:#affb53;--action:#a8fa45;--soft:#293d1e;--button:#132106;--glass:#101310e6}
+[data-theme=dark] body{background:radial-gradient(ellipse 76% 510px at 17% 0%,#24471e,transparent 85%),var(--bg);background-attachment:fixed}
+[data-theme=dark] .logo svg{filter:hue-rotate(-66deg)}
+[data-theme=dark] #dock .on{color:#111b08}
+[data-theme=dark] #dock:not(:empty):not(.tracking)::before{background:var(--action)}
+[data-theme=dark] #dock.tracking .on:not(:hover){color:#bac4b5}
+[data-theme=dark] #dock.tracking button:hover{color:var(--ink);background:transparent}
+[data-theme=dark] .duel{background:radial-gradient(ellipse at 10% 60%,#622961,transparent 60%),radial-gradient(ellipse at 100% 70%,#a34019,transparent 65%),#1a1627}
+[data-theme=dark] .duel .btn{background:var(--action);color:var(--button)}
+[data-theme=dark] .duel .row:first-child{color:var(--accent)}
+[data-theme=dark] .sx-field{background:repeating-linear-gradient(90deg,#ffffff06 0 8.33%,transparent 8.33% 16.66%),radial-gradient(ellipse at center,#295232,#102819 80%)}
+.matchday{margin:0 0 18px;min-width:0}
+.matchday strong{font-size:18px;font-weight:800;letter-spacing:-.7px}
+.matchday .push{color:var(--accent);font-size:13px;padding-right:0}
+.matchday .ico{width:14px}
+.countries{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;gap:5px;padding:6px 0 12px}
+.countries button{flex:1 0 65px;flex-direction:column;font-size:11px;gap:6px;padding:5px 2px}
+.crest{background:linear-gradient(135deg,#ffffff30,transparent 55%,#0004),var(--country);width:25px;height:25px;border-radius:50%;display:inline-grid;place-items:center;font-style:italic;letter-spacing:-.5px;font-size:10px;font-weight:800;flex:none;box-shadow:inset 0 0 0 1px #ffffff35}
+.countries .crest{width:44px;height:44px;outline:1.5px solid var(--accent);outline-offset:3px;font-size:16px;border:2px solid var(--bg)}
+.feature{width:100%;padding:14px 8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.feature:hover{border-color:var(--accent)}
+.result{width:100%;text-align:center}
+.result small{font-size:11px;letter-spacing:.3px;font-weight:650}
+.result>div{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:12px;margin:7px 0 3px}
+.result>div>span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750}
+.result>div>span:first-child{justify-content:flex-end}
+.result b{background:var(--soft);color:var(--accent);padding:3px 12px;border-radius:10px;font-size:18px;white-space:nowrap}
+.history{margin-bottom:16px}
+.history .result{border-bottom:1px solid var(--line);padding:10px 0}
+#popup a{font-size:13px;color:var(--accent)}
+#popup:has(.history){max-height:85dvh;width:min(96%,490px)}
+@media(max-width:840px){#stream>section{min-width:0}.matchday{margin:0 2px 14px}.countries button{flex-basis:60px}.countries .crest{width:38px;height:38px;font-size:14px}}
+@media(max-width:480px){.result>div{gap:6px}.result>div>span{font-size:12px;gap:5px}.result b{padding:4px 7px;font-size:15px}.result .crest{width:21px;height:21px;font-size:9px}}
