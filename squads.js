@@ -1,43 +1,7 @@
 import {enter} from './motion.js'
-const names='Vini Jr.|Mbappé|Salah|Bellingham|Rodri|De Bruyne|Hernández|Van Dijk|Saliba|Hakimi|Courtois|Son|Haaland|Saka|Musiala|Rice|Valverde|Davies|Rüdiger|Dias|Walker|Alisson|Kvaratskhelia|Kane|Yamal|Pedri|Kimmich|Vitinha|Mendes|Bastoni|Gabriel|Trent|Oblak'.split('|')
+import players from './cards/catalog.js'
+export {players}
 const positions='LW ST RW CM CDM CM LB CB CB RB GK'.split(' ')
-// RenderZ card snapshots. Goalkeepers use DIV REF HAN KIC POS PHY.
-const cards=[
-[121,"LW",[155,146,140,152,79,117],"24053813-vini-jr"],
-[122,"LW",[163,154,142,156,98,138],"24049024-mbappe"],
-[120,"RW",[154,149,143,152,91,126],"24048308-salah"],
-[120,"CM",[138,137,141,143,128,133],"24051712-bellingham"],
-[122,"CDM",[146,143,155,148,154,150],"24049004-rodri"],
-[119,"CM",[137,136,151,138,116,116],"24037312-de-bruyne"],
-[112,"LB",[127,86,101,113,130,140],"24040162-hernandez"],
-[109,"CB",[108,75,99,102,129,128],"24050159-van-dijk"],
-[121,"CB",[142,111,123,135,156,149],"24053808-saliba"],
-[109,"RB",[127,97,108,113,122,124],"24050245-hakimi"],
-[118,"GK",[148,150,149,137,152,135],"24037300-courtois"],
-[121,"LW",[153,149,137,148,84,133],"24050956-son-heung-min"],
-[123,"ST",[156,157,131,146,97,157],"24053802-haaland"],
-[119,"RW",[148,142,138,147,95,116],"24053854-saka"],
-[120,"CAM",[146,144,145,151,109,117],"24049620-musiala"],
-[122,"CDM",[143,135,153,147,148,143],"24053806-rice"],
-[119,"CM",[145,138,142,141,143,142],"24038566-valverde"],
-[121,"LB",[158,126,138,146,140,135],"24050946-davies"],
-[109,"CB",[110,72,98,102,126,129],"24050389-rudiger"],
-[119,"CB",[134,87,118,125,150,146],"24048533-ruben-dias"],
-[116,"RB",[136,96,112,122,135,135],"24030731-walker"],
-[114,"GK",[141,143,140,140,143,123],"24033098-alisson"],
-[122,"LW",[156,150,142,154,102,135],"24053841-kvaratskhelia"],
-[121,"ST",[146,150,138,146,92,139],"24055229-kane"],
-[121,"RW",[158,150,145,156,81,122],"24049002-lamine-yamal"],
-[121,"CM",[142,130,151,150,131,121],"24055315-pedri"],
-[119,"CDM",[140,130,147,141,141,133],"24037153-kimmich"],
-[122,"CM",[149,138,151,155,141,135],"24053843-vitinha"],
-[122,"LB",[155,118,135,145,150,146],"24053904-nuno-mendes"],
-[108,"CB",[103,51,93,100,126,121],"24018562-bastoni"],
-[122,"CB",[138,110,121,132,159,156],"24053922-gabriel"],
-[119,"RB",[147,132,148,143,143,133],"24045901-alexander-arnold"],
-[117,"GK",[140,142,144,135,141,130],"24045914-oblak"]
-]
-export const players=cards.map(([ovr,pos,stats,source],i)=>({name:names[i],ovr,pos,stats,source}))
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const groups=[[0,1,2],[3,4,5],[6,7,8,9],[10]]
 // Custom card palettes, shirt colours, piping and squad numbers.
@@ -46,7 +10,7 @@ const numbers=[7,10,11,5,16,17,19,4,2,2,1,7,9,7,10,41,8,19,22,3,2,1,7,9,19,8,6,1
 let serial=0
 export function tile(i,attr=''){
  const {name,pos,ovr}=players[i]
- if(i===1)return `<button type="button" class="sx-tile" ${attr} aria-label="Mbappé LW 122"><img class="sx-photo" src="cards/mbappe-122.jpeg" alt="Mbappé · 122 LW · France"></button>`
+ if(players[i].image)return `<button type="button" class="sx-tile" ${attr} aria-label="${esc(name)} ${pos} ${ovr}"><img class="sx-photo" src="${players[i].image}" alt="${esc(name)} · ${ovr} ${pos}"></button>`
  const [dark,mid,light]=['#1a120e','#ba8734','#ffe6a1']
  const [kit,trim]=kits[i].split(' ').map(x=>'#'+x)
  const id='kit'+serial++
@@ -104,26 +68,35 @@ export function renderSquad(ctx){
  rival=ctx.opponent
  return squadView()
 }
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
+const terms=players.map(p=>normalize([p.name,p.pos,p.ovr,p.edition,p.id].join(' ')))
+function choices(q){
+ return players.map((p,i)=>terms[i].includes(q)&&(p.pos===positions[slot]||i===1&&slot===1||({CAM:'CM',CF:'ST',LM:'LW',RM:'RW',LWB:'LB',RWB:'RB'})[p.pos]===positions[slot])&&(!draft.includes(i)||draft[slot]===i)?`<button data-swap="${i}">${draft[slot]===i?'✓ ':''}${esc(p.name)} · ${p.ovr} · ${esc(p.edition||p.id)}</button>`:'').filter(Boolean).slice(0,60).join('')||squadCtx.t('No results','Sonuç yok')
+}
+document.addEventListener('input',e=>{
+ if(e.target.matches('[data-squad-query]'))e.target.nextElementSibling.innerHTML=choices(normalize(e.target.value.trim()))
+})
 function squadView(){
  const {me,users,t}=squadCtx
  const others=users.filter(u=>u.id!==me.id&&valid(u.squad))
  const opp=others.find(u=>u.id===rival)||others[0]
  const dirty=draft.some((v,i)=>team(me)[i]!==v)
  const label=u=>esc(u.name||u.username||u.id)
- const picker=slot===null?'':`<div class="sx-pick"><div class="row"><b>${positions[slot]} · ${t('Select player','Oyuncu seç')}</b><button data-closepick>×</button></div>${players.map((p,i)=>(p.pos===positions[slot]||i===1&&slot===1||p.pos==='CAM'&&positions[slot]==='CM')&&(!draft.includes(i)||draft[slot]===i)?`<button data-swap="${i}">${draft[slot]===i?'✓ ':''}${p.name} · ${p.ovr}</button>`:'').join('')}</div>`
+ const picker=slot===null?'':`<div class="sx-pick"><div class="row"><b>${positions[slot]} · ${t('Select player','Oyuncu seç')}</b><button data-closepick>×</button></div><input data-squad-query type="search" placeholder="${t('Name, edition or ID','Ad, etkinlik veya ID')}"><div class="sx-options">${choices('')}</div></div>`
  return `<div class="sx-squad"><section class="card"><div class="row sx-overview"><b>4-3-3 · ${t('Average','Ortalama')} ${avg(draft,groups.flat())}</b><button class="btn" data-savesquad ${dirty&&!saving?'':'disabled'}>${saving?'…':t('Save','Kaydet')}</button></div><p class="muted">${t('Tap a card to change a player.','Oyuncuyu değiştirmek için karta dokun.')}</p><div class="sx-holder">${pitch(draft,true)}${picker}</div><div role="status"></div></section>
  <section class="card"><h3>${t('Compare squads','Kadroları karşılaştır')}</h3>${!opp?t('No other squads yet.','Henüz başka kadro yok.'):`<div class="row"><b>${t('My XI','Kadrom')}</b><select aria-label="${t('Opponent','Rakip')}" data-rival>${others.map((u,i)=>`<option value="${i}" ${u===opp?'selected':''}>${label(u)}</option>`).join('')}</select></div>
  ${bars(t(['Attack','Midfield','Defence','Goalkeeper'],['Hücum','Orta saha','Savunma','Kaleci']),...[draft,opp.squad].map(s=>groups.map(g=>avg(s,g))))}
- ${draft.map((i,k)=>`<button class="sx-match" data-pair="${i},${opp.squad[k]}"><span>${players[i].name} <small>${players[i].ovr}</small></span><b>${positions[k]}</b><span><small>${players[opp.squad[k]].ovr}</small> ${players[opp.squad[k]].name}</span></button>`).join('')}`}</section></div>`
+ ${draft.map((i,k)=>`<button class="sx-match" data-pair="${i},${opp.squad[k]}"><span>${esc(players[i].name)} <small>${players[i].ovr}</small></span><b>${positions[k]}</b><span><small>${players[opp.squad[k]].ovr}</small> ${esc(players[opp.squad[k]].name)}</span></button>`).join('')}`}</section></div>`
 }
 let pair,playerCtx
 export function renderPlayers(ctx){
  playerCtx=ctx
  const a=players[ctx.player]?Number(ctx.player):1
- const own=team(ctx.me)[a===1?0:a%11]
- pair=[a,players[ctx.second]&&compatible(a,ctx.second)?Number(ctx.second):own!==a?own:(a+11)%33]
+ const own=team(ctx.me).find(i=>i!==a&&players[i].pos===players[a].pos)
+ pair=[a,players[ctx.second]&&compatible(a,ctx.second)?Number(ctx.second):own??alternate(a)]
  return playerView()
 }
+const alternate=i=>players.findIndex((p,j)=>i!==j&&compatible(i,j))
 const compatible=(a,b)=>(players[a].pos==='GK')===(players[b].pos==='GK')
 function playerView(){
  const {t}=playerCtx
@@ -131,13 +104,13 @@ function playerView(){
  const labels=keep?t('Diving Reflexes Handling Kicking Positioning Physical','Atlama Refleks Kontrol Vuruş Pozisyon Fizik'):t('Pace Shooting Passing Dribbling Defending Physical','Hız Şut Pas Dribling Savunma Fizik')
  return `<section class="card sx-players"><div class="sx-duo">${pair.map((i,k)=>`<div>${tile(i,`data-focus="${k}"`)}<input type="search" data-find="${k}" placeholder="${t('Search players','Oyuncu ara')}" aria-label="${t('Search players','Oyuncu ara')} ${k+1}"><div class="sx-results"></div></div>`).join('')}</div>
  ${bars([t('OVR','GEN'),...labels.split(' ')],...pair.map(i=>[players[i].ovr,...players[i].stats]))}
- <div class="sx-sources">${pair.map(i=>`<a href="https://renderz.app/player/${players[i].source}" rel="noopener" target="_blank">${players[i].name} · ${players[i].ovr} ${players[i].pos} ↗</a>`).join('')}</div>
- <small class="muted">${t('Card stats from RenderZ · Selected editions, not live.','Kart verileri RenderZ’den alınmıştır. Seçili sürümler canlı güncellenmez.')}</small></section>`
+ <div class="sx-sources">${pair.map(i=>`<span>${esc(players[i].name)} · ${players[i].ovr} ${players[i].pos}<br>${esc(players[i].edition)} ${players[i].source?`<a href="https://renderz.app/player/${players[i].source}" rel="noopener" target="_blank">RenderZ ↗</a>`:''}</span>`).join('')}</div>
+ <small class="muted">${t('Selected card editions, not live.','Seçili kart sürümleri canlı güncellenmez.')}</small></section>`
 }
 function search(input){
  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
  const q=normalize(input.value.trim())
- input.nextElementSibling.innerHTML=players.map((p,i)=>normalize(p.name+' '+p.pos).includes(q)?`<button data-choose="${input.dataset.find},${i}">${p.name} · ${p.pos} ${p.ovr}</button>`:'').join('')||esc(playerCtx.t('No results','Sonuç yok'))
+ input.nextElementSibling.innerHTML=players.map((p,i)=>terms[i].includes(q)?`<button data-choose="${input.dataset.find},${i}">${esc(p.name)} · ${p.pos} ${p.ovr} · ${esc(p.edition||p.id)}</button>`:'').filter(Boolean).slice(0,60).join('')||esc(playerCtx.t('No results','Sonuç yok'))
 }
 document.addEventListener('input',e=>{if(e.target.matches('[data-find]'))search(e.target)})
 document.addEventListener('focusin',e=>{if(e.target.matches('[data-find]'))search(e.target)})
@@ -155,7 +128,7 @@ document.addEventListener('click',async e=>{
  if(d.focus!=null){b.nextElementSibling.focus();search(b.nextElementSibling);return}
  if(d.choose){
  const [k,i]=d.choose.split(',').map(Number)
- if(!compatible(i,pair[1-k])||pair[1-k]===i)pair[1-k]=(i+11)%33
+ if(!compatible(i,pair[1-k])||pair[1-k]===i)pair[1-k]=alternate(i)
  pair[k]=i
  const el=document.querySelector('.sx-players')
  if(el){

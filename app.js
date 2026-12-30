@@ -189,7 +189,7 @@ function show(label,html){
 }
 function search(q=''){
  const matches=x=>x.toLowerCase().includes(q.trim().toLowerCase())
- $('#hits').innerHTML=state.users.filter(u=>matches(u.name)&&!me().blocked.includes(u.id)).map(u=>who(u,u.bio)).join('')+'<hr>'+players.map((p,i)=>matches(p.name)?`<button data-player="${i}">${p.name} · ${p.ovr}</button>`:'').filter(Boolean).slice(0,8).join('')
+ $('#hits').innerHTML=state.users.filter(u=>matches(u.name)&&!me().blocked.includes(u.id)).map(u=>who(u,u.bio)).join('')+'<hr>'+players.map((p,i)=>matches([p.name,p.pos,p.ovr,p.edition,p.id].join(" "))?`<button data-player="${i}">${esc(p.name)} · ${p.ovr} ${esc(p.edition)}</button>`:'').filter(Boolean).slice(0,8).join('')
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return
