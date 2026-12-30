@@ -1,14 +1,27 @@
+[![Squad XI — Build your XI. Compare. Share.](docs/cover.png)](https://predator65.github.io/squad-xi/?demo)
+
 # Squad XI
 
-A bilingual community app for FC Mobile fans. Build a starting XI, share it with friends and compare players side by side. Switch between English and Turkish, with light, dark and system themes.
+[Open Squad XI](https://predator65.github.io/squad-xi/) · [Try the demo without signing up](https://predator65.github.io/squad-xi/?demo)
 
-![Squad XI community feed with a 4-3-3 formation](docs/community.png)
+Build a starting XI, compare players and share your lineup with other FC Mobile fans. Join conversations across 11 leagues in English or Turkish.
 
-## Inside the app
+### On mobile
 
-| Player comparison | Private chat | Profile |
+| Community | Squad builder | Player comparison |
 | --- | --- | --- |
-| ![Compare two strikers](docs/players.png) | ![Chat with a friend](docs/messages.png) | ![Customize a profile](docs/profile.png) |
+| ![Feed with league filters](docs/feed.png) | ![Edit a starting XI](docs/squad.png) | ![Compare two strikers](docs/players.png) |
+
+### On desktop
+
+![Community feed with a 4-3-3 formation and player duel](docs/community.png)
+
+### Friends and profiles
+
+<p align="center">
+  <img src="docs/messages.png" width="32%" alt="Private chat between demo accounts">
+  <img src="docs/profile.png" width="32%" alt="Profile and theme settings">
+</p>
 
 - Swap players in a 4-3-3 formation and compare two squads by position.
 - Post your lineup, comment, like and bookmark squads.
