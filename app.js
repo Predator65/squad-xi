@@ -125,12 +125,40 @@ function showResults(key){
  popup.scrollTop=0
 }
 
+const leagues=[
+ ['TR','Süper Lig','Türkiye','Türkiye','SuperLig'],
+ ['GB-ENG','Premier League','England','İngiltere','PremierLeague'],
+ ['ES','La Liga','Spain','İspanya','LaLiga'],
+ ['IT','Serie A','Italy','İtalya','SerieA'],
+ ['DE','Bundesliga','Germany','Almanya','Bundesliga'],
+ ['FR','Ligue 1','France','Fransa','Ligue1'],
+ ['NL','Eredivisie','Netherlands','Hollanda','Eredivisie'],
+ ['PT','Primeira Liga','Portugal','Portekiz','PrimeiraLiga'],
+ ['BE','Pro League','Belgium','Belçika','BelgianProLeague'],
+ ['GB-SCT','Premiership','Scotland','İskoçya','ScottishPremiership'],
+ ['GR','Super League','Greece','Yunanistan','GreekSuperLeague']
+]
+let league=''
+function leagueOptions(){
+ return `<option value="">${t('All leagues','Tüm ligler')}</option>`+leagues.map(([code,name,en,tr,tag])=>`<option value="${tag}" ${tag===league?'selected':''}>${name} · ${t(en,tr)}</option>`).join('')
+}
+function leagueBar(){
+ return `<div class="league-bar row">${icon('squad')}<select aria-label="${t('League communities','Lig toplulukları')}" data-league>${leagueOptions()}</select><button class="btn" data-new>${icon('add')}${t('Share XI','Kadro paylaş')}</button></div>`
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-league]'))return
+ league=e.target.value
+ visiblePosts=8
+ refresh()
+ enter($('.tabs').nextElementSibling)
+})
+
 function feed(c){
  const community=c.users.filter(u=>u!==c.me&&!c.me.blocked.includes(u.id))
 
- const list=c.posts.filter(p=>user(p.uid)&&!c.me.blocked.includes(p.uid)&&(!filter||(filter===1?c.me.friends.includes(p.uid)&&user(p.uid).friends.includes(c.me.id):bookmarks().includes(p.id))))
- return `<div id="stream"><section>${resultStrip()}<div class="tabs">${t(['For you','Friends','Saved'],['Senin için','Arkadaşlar','Kaydedilenler']).map((l,i)=>`<button data-filter="${i}" class="${filter===i?'chosen':''}">${l}</button>`).join('')}</div>
- ${list.slice(0,visiblePosts).map(post).join('')||`<div class="card">${t('No posts here yet.','Burada henüz gönderi yok.')}</div>`}${list.length>visiblePosts?`<button class="btn" data-more>${t('More posts','Daha fazla gönderi')}</button>`:''}</section>
+ const list=c.posts.filter(p=>(!league||p.text.split(/\s+/).includes("#"+league))&&user(p.uid)&&!c.me.blocked.includes(p.uid)&&(!filter||(filter===1?c.me.friends.includes(p.uid)&&user(p.uid).friends.includes(c.me.id):bookmarks().includes(p.id))))
+ return `<div id="stream"><section>${resultStrip()}${leagueBar()}<div class="tabs">${t(['For you','Friends','Saved'],['Senin için','Arkadaşlar','Kaydedilenler']).map((l,i)=>`<button data-filter="${i}" class="${filter===i?'chosen':''}">${l}</button>`).join('')}</div>
+ ${list.slice(0,visiblePosts).map(post).join('')||`<div class="card">${league?t('No posts here yet. Share a squad with #','Henüz gönderi yok. Kadronu paylaşırken şu etiketi kullanabilirsin #')+esc(league):t('No posts here yet.','Burada henüz gönderi yok.')}</div>`}${list.length>visiblePosts?`<button class="btn" data-more>${t('More posts','Daha fazla gönderi')}</button>`:''}</section>
  <aside id="rail"><section class="card duel"><div class="row">${icon('bolt')}<small>${t('PLAYER DUEL','OYUNCU DÜELLOSU')}</small></div>
  <div class="row versus">${tile(1,'data-player="1"')}<i>VS</i>${tile(12,'data-player="12"')}</div>
  <button class="btn" data-duel>${t('Compare players','Oyuncuları karşılaştır')}${icon('arrow')}</button></section>
@@ -180,7 +208,7 @@ document.addEventListener('click',async e=>{
  if('lang'in d)return setLang(t('tr','en'))
  if('resume'in d){state.uid='d0';return go('feed')}
  if('dismiss'in d)return popup.close()
- if('new'in d)return show(t('Share your XI','Kadronu paylaş'),`<form data-create><textarea required maxlength="1000" rows="4" placeholder="${t('Ask about your squad…','Kadron hakkında bir soru sor…')}"></textarea><button class="btn">${t('Publish with current squad','Mevcut kadromla paylaş')}</button></form>`)
+ if('new'in d)return show(t('Share your XI','Kadronu paylaş'),`<form data-create><label class="league-label">${t('League community','Lig topluluğu')}<select name="league">${leagueOptions()}</select></label><textarea required maxlength="970"  rows="4" placeholder="${t('Ask about your squad…','Kadron hakkında bir soru sor…')}"></textarea><button class="btn">${t('Publish with current squad','Mevcut kadromla paylaş')}</button></form>`)
  if('global'in d){show(t('Search','Ara'),'<input autofocus><div id="hits" style="display:grid;gap:6px"></div>');search();popup.querySelector('input').oninput=e=>search(e.target.value)}
  if('filter'in d && filter!==+d.filter){
    const previous=$('.tabs .chosen').getBoundingClientRect()
@@ -202,7 +230,7 @@ document.addEventListener('submit',async e=>{
  if(!text)return
  const b=f.querySelector('button');b.disabled=true
  try{
- if(f.hasAttribute('data-create')){await api.post({text,squad:me().squad});filter=0;go('feed')}
+ if(f.hasAttribute('data-create')){const tag=f.elements.league.value;await api.post({text:tag?text+'\n#'+tag:text,squad:me().squad});filter=0;league=tag;go('feed')}
  else await api.comment(f.closest('[data-post]').dataset.post,text)
  }catch(err){popup.close();toast(err.message)}finally{b.disabled=false}
 })
