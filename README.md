@@ -36,7 +36,7 @@ From the project root run
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [Squad XI](http://127.0.0.1:4173/?demo). No build step or account is required. Demo posts, messages and reports stay in your browser. The 33 player cards use illustrative ratings and stats.
+Open [Squad XI](http://127.0.0.1:4173/?demo). No build step or account is required. Demo posts, messages and reports stay in your browser. The 33 cards use selected [RenderZ](https://renderz.app/) editions. Per-card links are available in the player comparison view. Stats are snapshots. Squad averages are simple arithmetic means.
 
 ## Connect your own Firebase project
 

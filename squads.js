@@ -1,29 +1,59 @@
 import {enter} from './motion.js'
 const names='Vini Jr.|Mbappé|Salah|Bellingham|Rodri|De Bruyne|Hernández|Van Dijk|Saliba|Hakimi|Courtois|Son|Haaland|Saka|Musiala|Rice|Valverde|Davies|Rüdiger|Dias|Walker|Alisson|Kvaratskhelia|Kane|Yamal|Pedri|Kimmich|Vitinha|Mendes|Bastoni|Gabriel|Trent|Oblak'.split('|')
-const ratings=[116,119,117,115,118,116,114,118,115,117,116,117,118,114,117,115,118,116,117,116,114,118,115,117,118,116,114,116,118,114,116,115,117]
 const positions='LW ST RW CM CDM CM LB CB CB RB GK'.split(' ')
-const base=[[26,7,5,22,-53,-18],[17,23,-3,15,-49,6],[23,14,8,21,-49,-17],[8,6,21,14,-8,1],[1,-10,12,6,19,13],[6,5,23,13,-7,0],[24,-22,7,6,10,6],[3,-48,-14,-18,22,19],[5,-47,-13,-12,22,17],[22,-23,8,7,12,8],[15,23,11,6,16,3]]
-export const players=names.map((name,i)=>({name,pos:positions[i%11],ovr:ratings[i],stats:base[i%11].map((v,j)=>ratings[i]+v+(i*7+j*3)%9-4)}))
+// RenderZ card snapshots. Goalkeepers use DIV REF HAN KIC POS PHY.
+const cards=[
+[121,"LW",[155,146,140,152,79,117],"24053813-vini-jr"],
+[122,"LW",[163,154,142,156,98,138],"24049024-mbappe"],
+[120,"RW",[154,149,143,152,91,126],"24048308-salah"],
+[120,"CM",[138,137,141,143,128,133],"24051712-bellingham"],
+[122,"CDM",[146,143,155,148,154,150],"24049004-rodri"],
+[119,"CM",[137,136,151,138,116,116],"24037312-de-bruyne"],
+[112,"LB",[127,86,101,113,130,140],"24040162-hernandez"],
+[109,"CB",[108,75,99,102,129,128],"24050159-van-dijk"],
+[121,"CB",[142,111,123,135,156,149],"24053808-saliba"],
+[109,"RB",[127,97,108,113,122,124],"24050245-hakimi"],
+[118,"GK",[148,150,149,137,152,135],"24037300-courtois"],
+[121,"LW",[153,149,137,148,84,133],"24050956-son-heung-min"],
+[123,"ST",[156,157,131,146,97,157],"24053802-haaland"],
+[119,"RW",[148,142,138,147,95,116],"24053854-saka"],
+[120,"CAM",[146,144,145,151,109,117],"24049620-musiala"],
+[122,"CDM",[143,135,153,147,148,143],"24053806-rice"],
+[119,"CM",[145,138,142,141,143,142],"24038566-valverde"],
+[121,"LB",[158,126,138,146,140,135],"24050946-davies"],
+[109,"CB",[110,72,98,102,126,129],"24050389-rudiger"],
+[119,"CB",[134,87,118,125,150,146],"24048533-ruben-dias"],
+[116,"RB",[136,96,112,122,135,135],"24030731-walker"],
+[114,"GK",[141,143,140,140,143,123],"24033098-alisson"],
+[122,"LW",[156,150,142,154,102,135],"24053841-kvaratskhelia"],
+[121,"ST",[146,150,138,146,92,139],"24055229-kane"],
+[121,"RW",[158,150,145,156,81,122],"24049002-lamine-yamal"],
+[121,"CM",[142,130,151,150,131,121],"24055315-pedri"],
+[119,"CDM",[140,130,147,141,141,133],"24037153-kimmich"],
+[122,"CM",[149,138,151,155,141,135],"24053843-vitinha"],
+[122,"LB",[155,118,135,145,150,146],"24053904-nuno-mendes"],
+[108,"CB",[103,51,93,100,126,121],"24018562-bastoni"],
+[122,"CB",[138,110,121,132,159,156],"24053922-gabriel"],
+[119,"RB",[147,132,148,143,143,133],"24045901-alexander-arnold"],
+[117,"GK",[140,142,144,135,141,130],"24045914-oblak"]
+]
+export const players=cards.map(([ovr,pos,stats,source],i)=>({name:names[i],ovr,pos,stats,source}))
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const groups=[[0,1,2],[3,4,5],[6,7,8,9],[10]]
 // Custom card palettes, shirt colours, piping and squad numbers.
-const gems=[
- ['#065451','#0cbbb1','#78fff4'],['#332080','#8253e9','#ceabff'],
- ['#134583','#2398e2','#9ddeff'],['#88204d','#da446d','#ffb9a8'],
- ['#92521c','#ed9931','#ffe5a3']
-]
 const kits=['f5f0dc 352582','2444a8 f7cd65','cf173b fdd58c','f7f0e4 512e94','62bbef 0d366b','fd6140 4e141a','d5223b 281523','be1435 ffdc96','f9f5f4 b9193f','194d94 e9ecf9','ffa927 251755','f8f9ff 152b54','75c7fa 123873','e62938 f2f5ff','c9223d ffe1b4','f8f4f1 bb1227','faf7f2 34228a','d43558 420b31','f9f6ea 46329c','92deff 1c3678','2345bc ffffff','55e98d 063e3b','264dbd ffb736','d82033 fff7ee','2f4aba db204e','782651 edaf36','f6e8d5 a63139','183098 f7f7f7','132c84 f6cc70','1741a9 131c3f','db2447 ffffff','c82331 fbfcca','ffc32c 312549']
 const numbers=[7,10,11,5,16,17,19,4,2,2,1,7,9,7,10,41,8,19,22,3,2,1,7,9,19,8,6,17,25,95,6,66,13]
 let serial=0
 export function tile(i,attr=''){
  const {name,pos,ovr}=players[i]
- const [dark,mid,light]=gems[[1,4,3,2,0,1,3,4,2,0,1][i%11]]
+ if(i===1)return `<button type="button" class="sx-tile" ${attr} aria-label="Mbappé LW 122"><img class="sx-photo" src="cards/mbappe-122.jpeg" alt="Mbappé · 122 LW · France"></button>`
+ const [dark,mid,light]=['#1a120e','#ba8734','#ffe6a1']
  const [kit,trim]=kits[i].split(' ').map(x=>'#'+x)
  const id='kit'+serial++
  const grad=(key,colors)=>`<linearGradient id="${id+key}" x2="90%" y2="70%">${colors.map((c,j)=>`<stop offset="${j/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
  const paint=k=>'url(#'+id+k+')'
  const shirt='M53 26L40 30Q35 31 31 39L24 55L36 61L41 53L39 84L84 84L81 52L86 59L96 53L89 36Q87 31 82 30L70 26Q62 31 53 26Z'
- const shield='M50 1L91 9L99 18L97 89L89 103L50 119L11 103L3 89L1 18L9 9Z'
+ const shield='M9 1H64L93 8L99 14L94 65V119H29L6 105V9Z'
  return `<button type="button" class="sx-tile" ${attr} aria-label="${name} ${pos} ${ovr}">
  <svg viewBox="0 0 100 120" aria-hidden="true" font-family="Arial,sans-serif" text-anchor="middle" font-weight="900">
  <defs>
@@ -51,8 +81,8 @@ export function tile(i,attr=''){
  <text x="25" y="33" font-size="22" letter-spacing="-.9">${ovr}</text>
  <text x="23" y="47" font-size="12">${pos}</text>
  </g>
- <path d="M4 78L50 81L96 78L89 99L50 114L11 99Z" fill="#091226" stroke="${paint('edge')}" stroke-width="1.5"/>
- <text x="50" y="95" font-size="13" fill="#fff" ${name.length>9?'textLength="78" lengthAdjust="spacingAndGlyphs"':''}>${name}</text>
+ <path d="M7 78L50 81L93 78V117H29L7 104Z" fill="#130e0a" stroke="${paint('edge')}" stroke-width="1.5"/>
+ <text x="50" y="95" font-size="13" fill="#fff" ${name.length>7?'textLength="78" lengthAdjust="spacingAndGlyphs"':''}>${name.toUpperCase()}</text>
  <path d="M27 101L45 103L42 105ZM73 101L55 103L58 105ZM50 100L54 104L50 108L46 104Z" fill="${paint('edge')}"/>
  </svg></button>`
 }
@@ -80,7 +110,7 @@ function squadView(){
  const opp=others.find(u=>u.id===rival)||others[0]
  const dirty=draft.some((v,i)=>team(me)[i]!==v)
  const label=u=>esc(u.name||u.username||u.id)
- const picker=slot===null?'':`<div class="sx-pick"><div class="row"><b>${positions[slot]} · ${t('Select player','Oyuncu seç')}</b><button data-closepick>×</button></div>${players.map((p,i)=>p.pos===positions[slot]&&(!draft.includes(i)||draft[slot]===i)?`<button data-swap="${i}">${draft[slot]===i?'✓ ':''}${p.name} · ${p.ovr}</button>`:'').join('')}</div>`
+ const picker=slot===null?'':`<div class="sx-pick"><div class="row"><b>${positions[slot]} · ${t('Select player','Oyuncu seç')}</b><button data-closepick>×</button></div>${players.map((p,i)=>(p.pos===positions[slot]||i===1&&slot===1||p.pos==='CAM'&&positions[slot]==='CM')&&(!draft.includes(i)||draft[slot]===i)?`<button data-swap="${i}">${draft[slot]===i?'✓ ':''}${p.name} · ${p.ovr}</button>`:'').join('')}</div>`
  return `<div class="sx-squad"><section class="card"><div class="row sx-overview"><b>4-3-3 · ${t('Average','Ortalama')} ${avg(draft,groups.flat())}</b><button class="btn" data-savesquad ${dirty&&!saving?'':'disabled'}>${saving?'…':t('Save','Kaydet')}</button></div><p class="muted">${t('Tap a card to change a player.','Oyuncuyu değiştirmek için karta dokun.')}</p><div class="sx-holder">${pitch(draft,true)}${picker}</div><div role="status"></div></section>
  <section class="card"><h3>${t('Compare squads','Kadroları karşılaştır')}</h3>${!opp?t('No other squads yet.','Henüz başka kadro yok.'):`<div class="row"><b>${t('My XI','Kadrom')}</b><select aria-label="${t('Opponent','Rakip')}" data-rival>${others.map((u,i)=>`<option value="${i}" ${u===opp?'selected':''}>${label(u)}</option>`).join('')}</select></div>
  ${bars(t(['Attack','Midfield','Defence','Goalkeeper'],['Hücum','Orta saha','Savunma','Kaleci']),...[draft,opp.squad].map(s=>groups.map(g=>avg(s,g))))}
@@ -90,7 +120,7 @@ let pair,playerCtx
 export function renderPlayers(ctx){
  playerCtx=ctx
  const a=players[ctx.player]?Number(ctx.player):1
- const own=team(ctx.me)[a%11]
+ const own=team(ctx.me)[a===1?0:a%11]
  pair=[a,players[ctx.second]&&compatible(a,ctx.second)?Number(ctx.second):own!==a?own:(a+11)%33]
  return playerView()
 }
@@ -101,7 +131,8 @@ function playerView(){
  const labels=keep?t('Diving Reflexes Handling Kicking Positioning Physical','Atlama Refleks Kontrol Vuruş Pozisyon Fizik'):t('Pace Shooting Passing Dribbling Defending Physical','Hız Şut Pas Dribling Savunma Fizik')
  return `<section class="card sx-players"><div class="sx-duo">${pair.map((i,k)=>`<div>${tile(i,`data-focus="${k}"`)}<input type="search" data-find="${k}" placeholder="${t('Search players','Oyuncu ara')}" aria-label="${t('Search players','Oyuncu ara')} ${k+1}"><div class="sx-results"></div></div>`).join('')}</div>
  ${bars([t('OVR','GEN'),...labels.split(' ')],...pair.map(i=>[players[i].ovr,...players[i].stats]))}
- <small class="muted">${t('Illustrative ratings and stats.','Puanlar ve istatistikler temsilidir.')}</small></section>`
+ <div class="sx-sources">${pair.map(i=>`<a href="https://renderz.app/player/${players[i].source}" rel="noopener" target="_blank">${players[i].name} · ${players[i].ovr} ${players[i].pos} ↗</a>`).join('')}</div>
+ <small class="muted">${t('Card stats from RenderZ · Selected editions, not live.','Kart verileri RenderZ’den alınmıştır. Seçili sürümler canlı güncellenmez.')}</small></section>`
 }
 function search(input){
  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')

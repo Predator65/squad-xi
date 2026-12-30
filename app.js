@@ -47,7 +47,7 @@ const bookmarks=()=>JSON.parse(localStorage['saved-'+state.uid]||'[]')
 const face=u=>`<span class="face" style="background:${/^#[0-9a-f]{6}$/i.test(u.color)?u.color:'#dcf6eb'}">${esc(u.avatar)}</span>`
 const who=(u,sub)=>`<button class="who" data-person="${esc(u.id)}">${face(u)}<span>${esc(u.name)}<small>${esc(sub)}</small></span></button>`
 const valid=s=>Array.isArray(s)&&s.length===11&&s.every(i=>Number.isInteger(i)&&players[i])
-const initial=Array.from({length:11},(_,i)=>i)
+const initial=[1,23,2,3,4,5,6,7,8,9,10]
 const pages=['feed','squad','players','messages','profile']
 followPointer($("#dock"))
 function go(p,id=null,shared=null){
@@ -164,7 +164,7 @@ function feed(c){
  <button class="btn" data-duel>${t('Compare players','Oyuncuları karşılaştır')}${icon('arrow')}</button></section>
  <section class="card community"><div class="row"><h3>${t('Community','Topluluk')}</h3><button class="push" data-global>${t('See all','Tümünü gör')}</button></div>
  ${community.slice(0,4).map(u=>'<div class="row">'+who(u,u.bio||'FC Mobile')+'<button class="push" aria-label="'+esc(u.name)+'" data-person="'+esc(u.id)+'">'+icon('forward')+'</button></div>').join('')||who(c.me,t('Edit profile','Profili düzenle'))}</section>
-  <footer class="muted">Squad XI · FC Mobile Community<br>${t('Independent fan project. Sample ratings.','Bağımsız taraftar projesi. Puanlar temsilidir.')} ${demo?t('Demo data stays in this browser.','Demo verileri bu tarayıcıda saklanır.'):''}</footer></aside></div>`
+  <footer class="muted">Squad XI · FC Mobile Community<br>${t('Independent fan project. Card stats via RenderZ.','Bağımsız taraftar projesi. Kart verileri RenderZ’den.')} ${demo?t('Demo data stays in this browser.','Demo verileri bu tarayıcıda saklanır.'):''}</footer></aside></div>`
 }
 function refresh(){
  document.documentElement.lang=lang

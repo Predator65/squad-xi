@@ -4,7 +4,7 @@ export function demoState(lang){
  const users=['Alex','Lina Costa','Kenji Ito','Sam Rivera','Maya Ellis'].map((name,i)=>({
  id:'d'+i,name,avatar:['⚡','🦊','🐼','🦁','🌊'][i],color:['#d3f6da','#ffe0be','#ddd9ff','#fff1bc','#c9eaff'][i],
  bio:['FC Mobile · 4-3-3','Madrid · 4-3-3','Tokyo · FC Mobile','London · 4-3-3','Lisbon · FC Mobile'][i],
- squad:Array.from({length:11},(_,j)=>j+(i===1||i>1&&j%i?11:0)),friends:i===0?['d1','d2']:i<=3?['d0']:[],blocked:[]
+ squad:i===0?[1,23,2,3,4,5,6,7,8,9,10]:Array.from({length:11},(_,j)=>j+(i===1||i>1&&j%i?11:0)),friends:i===0?['d1','d2']:i<=3?['d0']:[],blocked:[]
  }))
  const tr=lang==='tr',time=Date.now()
  const posts=users.slice(1).map((u,i)=>({id:'post'+i,uid:u.id,squad:u.squad,time:time-(i*65+12)*60000,

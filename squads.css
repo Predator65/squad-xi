@@ -70,3 +70,6 @@ html[data-theme=dark] .sx-pick{background:#020811c9}
  .sx-duo input{font-size:16px;padding:9px 6px}
  .sx-duo{gap:8px}
 }
+.sx-photo{display:block;width:100%;aspect-ratio:1 / 1.2;object-fit:contain;clip-path:polygon(16% 9%,60% 9%,76% 12%,82% 16%,95% 12.5%,95% 29%,92% 35%,97% 59%,96% 74%,85% 75%,84% 91%,37% 91%,25% 86%,20% 85%,3% 86%,7% 73%,12% 69%,3% 49%,3% 24%,16% 22%);transform:scale(1.14)}
+.sx-sources{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;font-size:13px}
+.sx-sources a{color:var(--accent);font-weight:700}
